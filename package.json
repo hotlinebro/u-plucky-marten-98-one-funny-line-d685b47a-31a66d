@@ -1,1 +1,1 @@
-{"name":"one-funny-line","private":true,"type":"module","version":"1.0.0"}
+{"description":"One Funny Line entry for make.fun: writes a single one-liner to /output/entry.txt","engines":{"node":">=22.18"},"license":"MIT","name":"one-funny-line","private":true,"scripts":{"start":"node main.ts"},"type":"module","version":"1.0.0"}

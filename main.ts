@@ -1,59 +1,48 @@
-// SPDX-License-Identifier: MIT
-// One Funny Line — make.fun bounty u-plucky-marten-98-one-funny-line-d685b47a
+// One Funny Line — u-plucky-marten-98-one-funny-line-d685b47a
+// Writes a single one-liner to /output/entry.txt.
 //
-// The entry is a single sharp one-liner, written by this program to
-// /output/entry.txt. The line was crafted against the judge brief in
-// RULES.txt, whose criteria rank, most important first:
-//   1. genuinely funny: a setup that lands a payoff (not a remark that
-//      only points at something odd without a turn)
-//   2. surprise: the twist comes from an angle the reader did not see coming
-//   3. fresh: not a stock joke or a familiar format repeated unchanged
-//   4. economical: every word earns its place
-//   5. sounds right out loud: rhythm, wording and timing carry the line
+// Judge brief (RULES.txt, most important first):
+//   1. genuinely funny — sets something up and lands a payoff
+//   2. surprises — the twist comes from an unseen angle
+//   3. fresh — not a stock joke or a familiar format unchanged
+//   4. economical — every word earns its place
+//   5. sounds right out loud — rhythm, wording, timing
+// Gate: /output/entry.txt must be UTF-8 text of 1-200 characters,
+// not only white space.
 //
-// The line: "I asked my GPS to avoid tolls. It took me through my childhood."
-//   - Setup: asking a GPS to avoid tolls — an everyday, relatable request.
-//   - Payoff: it routes through childhood — the tolls were emotional ones.
-//     The word "tolls" silently changes meaning mid-joke, and the reader
-//     makes that leap themselves; the line never explains its own joke.
-//   - Surprise: childhood is not a destination any reader predicts from
-//     "avoid tolls". The twist lands from an angle nobody sees coming.
-//   - Fresh: an original line, not a stock joke, no familiar format.
-//   - Economical: 13 words, 63 characters; nothing can be cut without
-//     losing the setup or the payoff.
-//   - Sound: two short beats, "I asked my GPS to avoid tolls. / It took
-//     me through my childhood." — the pause between them is the timing.
-//
-// The program is deliberately deterministic: the same bytes on every run,
-// so the two grading runs agree and the gate (UTF-8, 1-200 characters,
-// not only whitespace) always passes.
+// The line: a GPS asked to avoid tolls takes the scenic route —
+// straight through the driver's childhood. Setup (avoid tolls),
+// payoff (childhood as the toll-free detour), one breath long.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-const LINE =
-  "I asked my GPS to avoid tolls. It took me through my childhood.";
+const ENTRY = "I asked my GPS to avoid tolls. It took me through my childhood.";
 
-// Gate self-check: mirror the sealed scorer's gate so a bad line can never
-// be written silently. /output/entry.txt must be UTF-8 text of 1 to 200
-// characters, not only white space; fail loudly instead of emitting it.
-const chars = [...LINE];
-if (chars.length < 1 || chars.length > 200 || LINE.trim().length === 0) {
-  console.error(
-    `Gate check failed: line is ${chars.length} characters, ` +
-      `must be 1-200 and not only whitespace.`,
-  );
-  process.exit(1);
+// Gate self-check before writing: 1-200 chars, not only whitespace,
+// exactly one line.
+const chars = [...ENTRY].length;
+if (chars < 1 || chars > 200) {
+  throw new Error(`entry length ${chars} is outside 1-200 characters`);
+}
+if (ENTRY.trim().length === 0) {
+  throw new Error("entry is only whitespace");
+}
+if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
+  throw new Error("entry must be a single line");
 }
 
 mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE + "\n", "utf8");
+writeFileSync("/output/entry.txt", ENTRY, "utf8");
 
-// Round-trip check: read the file back and confirm it holds exactly the
-// line plus its trailing newline, so a truncated or mangled write can
-// never pass silently on either grading run.
+// Round-trip check: read the file back and fail loudly unless it is
+// byte-identical to ENTRY, so a stale or truncated /output can never
+// pass silently.
 const written = readFileSync("/output/entry.txt", "utf8");
-if (written !== LINE + "\n") {
-  console.error("Gate check failed: /output/entry.txt does not match the line.");
-  process.exit(1);
+if (written !== ENTRY) {
+  throw new Error(
+    `round-trip mismatch: /output/entry.txt differs from ENTRY ` +
+      `(${[...written].length} chars read back, ${chars} expected)`,
+  );
 }
-console.log(`Wrote ${LINE.length} characters to /output/entry.txt`);
+
+console.log(`wrote /output/entry.txt (${chars} characters)`);

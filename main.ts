@@ -28,7 +28,7 @@
 // so the two grading runs agree and the gate (UTF-8, 1-200 characters,
 // not only whitespace) always passes.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const LINE =
   "I asked my GPS to avoid tolls. It took me through my childhood.";
@@ -47,4 +47,13 @@ if (chars.length < 1 || chars.length > 200 || LINE.trim().length === 0) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE + "\n", "utf8");
+
+// Round-trip check: read the file back and confirm it holds exactly the
+// line plus its trailing newline, so a truncated or mangled write can
+// never pass silently on either grading run.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== LINE + "\n") {
+  console.error("Gate check failed: /output/entry.txt does not match the line.");
+  process.exit(1);
+}
 console.log(`Wrote ${LINE.length} characters to /output/entry.txt`);
